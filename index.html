@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم الأكل المحلي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: #c49a6c;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .admin-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #8b5a2b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .admin-btn:hover {
+            background-color: #6b431b;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .menu-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .item-info {
+            padding: 15px;
+        }
+
+        .item-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .item-info p {
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .price {
+            color: #c49a6c;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .order-btn {
+            background-color: #c49a6c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+
+        .order-btn:hover {
+            background-color: #8b5a2b;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .admin-panel.open {
+            right: 0;
+        }
+
+        .admin-header {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .admin-content {
+            padding: 20px;
+        }
+
+        .add-item-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+
+        .save-btn:hover {
+            background-color: #218838;
+        }
+
+        .items-list {
+            margin-top: 20px;
+        }
+
+        .admin-item {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-item-info h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .admin-item-info p {
+            color: #c49a6c;
+            font-weight: bold;
+        }
+
+        .admin-item-actions button {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Message Styles */
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .admin-panel {
+                max-width: 100%;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>مطعم الأكل المحلي</h1>
+        <button class="admin-btn" onclick="toggleAdminPanel()">لوحة التحكم</button>
+    </header>
+
+    <div class="container">
+        <div class="success-message" id="successMessage"></div>
+        <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h2>لوحة التحكم</h2>
+            <button class="close-btn" onclick="toggleAdminPanel()">&times;</button>
+        </div>
+        <div class="admin-content">
+            <div class="add-item-form">
+                <h3>إضافة عنصر جديد</h3>
+                <form id="addItemForm">
+                    <div class="form-group">
+                        <label for="itemName">اسم الوجبة</label>
+                        <input type="text" id="itemName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemDescription">وصف الوجبة</label>
+                        <textarea id="itemDescription" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemPrice">السعر</label>
+                        <input type="number" id="itemPrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemImage">رابط الصورة</label>
+                        <input type="url" id="itemImage" required>
+                        <small style="color: #666;">أدخل رابط صورة من الإنترنت</small>
+                    </div>
+                    <button type="submit" class="save-btn">حفظ العنصر</button>
+                </form>
+            </div>
+            
+            <div class="items-list">
+                <h3>العناصر الحالية</h3>
+                <div id="adminItemsList"></div>
+            </div>
+        </div>
+    </div>
+    <div class="overlay" id="overlay" onclick="toggleAdminPanel()"></div>
+
+    <script>
+        // بيانات افتراضية
+        const defaultItems = [
+            {
+                id: 1,
+                name: 'منسف أردني',
+                description: 'طبق المنسف التقليدي مع لحم الضأن والأرز واللبن',
+                price: 15.99,
+                image: 'https://images.unsplash.com/photo-1624127106349-7be3532f0f8d?w=400'
+            },
+            {
+                id: 2,
+                name: 'مقلوبة',
+                description: 'الأرز مع الخضار والدجاج، طبق فلسطيني تقليدي',
+                price: 12.99,
+                image: 'https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?w=400'
+            },
+            {
+                id: 3,
+                name: 'كبسة',
+                description: 'الأرز البخاري مع اللحم والتوابل العربية',
+                price: 14.99,
+                image: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400'
+            }
+        ];
+
+        // تحميل البيانات من LocalStorage أو استخدام البيانات الافتراضية
+        let menuItems = JSON.parse(localStorage.getItem('menuItems')) || defaultItems;
+
+        // حفظ البيانات في LocalStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('menuItems', JSON.stringify(menuItems));
+        }
+
+        // عرض عناصر القائمة
+        function displayMenuItems() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = '';
+
+            menuItems.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/400x200?text=صورة+غير+متوفرة'">
+                    <div class="item-info">
+                        <h3>${item.name}</h3>
+                        <p>${item.description}</p>
+                        <div class="price">${item.price} د.أ</div>
+                        <button class="order-btn" onclick="orderItem('${item.name}')">اطلب الآن</button>
+                    </div>
+                `;
+                menuGrid.appendChild(menuItem);
+            });
+        }
+
+        // عرض العناصر في لوحة التحكم
+        function displayAdminItems() {
+            const adminList = document.getElementById('adminItemsList');
+            adminList.innerHTML = '';
+
+            menuItems.forEach(item => {
+                const adminItem = document.createElement('div');
+                adminItem.className = 'admin-item';
+                adminItem.innerHTML = `
+                    <div class="admin-item-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.price} د.أ</p>
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="edit-btn" onclick="editItem(${item.id})">تعديل</button>
+                        <button class="delete-btn" onclick="deleteItem(${item.id})">حذف</button>
+                    </div>
+                `;
+                adminList.appendChild(adminItem);
+            });
+        }
+
+        // إضافة عنصر جديد
+        document.getElementById('addItemForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const newItem = {
+                id: Date.now(),
+                name: document.getElementById('itemName').value,
+                description: document.getElementById('itemDescription').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                image: document.getElementById('itemImage').value
+            };
+
+            menuItems.push(newItem);
+            saveToLocalStorage();
+            
+            // تحديث العرض
+            displayMenuItems();
+            displayAdminItems();
+            
+            // إظهار رسالة نجاح
+            showMessage('تم إضافة العنصر بنجاح');
+            
+            // إعادة تعيين النموذج
+            this.reset();
+        });
+
+        // حذف عنصر
+        function deleteItem(id) {
+            if (confirm('هل أنت متأكد من حذف هذا العنصر؟')) {
+                menuItems = menuItems.filter(item => item.id !== id);
+                saveToLocalStorage();
+                displayMenuItems();
+                displayAdminItems();
+                showMessage('تم حذف العنصر بنجاح');
+            }
+        }
+
+        // تعديل عنصر
+        function editItem(id) {
+            const item = menuItems.find(item => item.id === id);
+            if (item) {
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemDescription').value = item.description;
+                document.getElementById('itemPrice').value = item.price;
+                document.getElementById('itemImage').value = item.image;
+                
+                // حذف العنصر القديم
+                menuItems = menuItems.filter(i => i.id !== id);
+                saveToLocalStorage();
+                
+                showMessage('يمكنك تعديل البيانات ثم حفظ العنصر');
+            }
+        }
+
+        // طلب عنصر
+        function orderItem(itemName) {
+            alert(`شكراً لطلبك ${itemName}! سيتم التواصل معك قريباً`);
+        }
+
+        // إظهار رسالة نجاح
+        function showMessage(text) {
+            const message = document.getElementById('successMessage');
+            message.textContent = text;
+            message.classList.add('show');
+            
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+        }
+
+        // تبديل لوحة التحكم
+        function toggleAdminPanel() {
+            const adminPanel = document.getElementById('adminPanel');
+            const overlay = document.getElementById('overlay');
+            
+            adminPanel.classList.toggle('open');
+            overlay.classList.toggle('active');
+            
+            if (adminPanel.classList.contains('open')) {
+                displayAdminItems();
+            }
+        }
+
+        // تحميل أولي للصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            displayMenuItems();
+            
+            // التأكد من وجود البيانات في LocalStorage
+            if (!localStorage.getItem('menuItems')) {
+                saveToLocalStorage();
+            }
+        });
+
+        // إضافة خاصية إعادة تعيين الصور المعطلة
+        window.addEventListener('error', function(e) {
+            if (e.target.tagName === 'IMG') {
+                e.target.src = 'https://via.placeholder.com/400x200?text=صورة+غير+متوفرة';
+            }
+        }, true);
+    </script>
+</body>
+</html>
